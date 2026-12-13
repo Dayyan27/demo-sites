@@ -1,0 +1,6 @@
+clients/
+leads/
+node_modules/
+__pycache__/
+*.pyc
+scripts/node_modules/
