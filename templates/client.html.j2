@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ r.name }} - client card</title>
+<style>
+body{font-family:Segoe UI,system-ui,sans-serif;background:#f1f3f7;color:#1c2333;margin:0;padding:24px}
+.w{max-width:900px;margin:auto}
+a{color:#1d4ed8}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.score{background:#1c2b4a;color:#fff;border-radius:12px;padding:.5rem 1rem;font-weight:700}
+.c{background:#fff;border-radius:12px;padding:20px 24px;margin:16px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h1{margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 .8rem;color:#1c2b4a}
+table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #eef0f4;vertical-align:top}td:first-child{color:#667;width:140px}
+pre{white-space:pre-wrap;background:#f5f7fb;border-radius:8px;padding:12px;font-family:inherit;margin:.4rem 0 0}
+button{background:#f28c28;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:600}
+.btns a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;background:#1c2b4a;color:#fff;border-radius:8px;text-decoration:none}
+.muted{color:#778;font-size:.85rem}
+.warn{background:#fff7e6;border:1px solid #f5c26b;padding:8px 12px;border-radius:8px;font-size:.88rem}
+</style>
+</head>
+<body><div class="w">
+<p><a href="index.html">&larr; All leads</a></p>
+<div class="top">
+  <div><div class="muted">{{ r.category }} &middot; {{ r.town }}, {{ r.state }} &middot; town pop. {{ r.town_pop }}</div><h1>{{ r.name }}</h1></div>
+  <div class="score">Score {{ r.score }}/10 &middot; {{ r.status }}</div>
+</div>
+<div class="btns">
+  <a href="{{ demo_url }}" target="_blank">Live demo</a>
+  <a href="{{ local_file }}" target="_blank">Local demo file</a>
+  <a href="tel:{{ b.phone_tel }}">Call {{ b.phone_fmt }}</a>
+  {% if r.facebook %}<a href="{{ r.facebook }}" target="_blank">Facebook</a>{% endif %}
+  <a href="{{ r.maps_url }}" target="_blank">Google Maps</a>
+</div>
+
+<div class="c"><h2>Business details</h2><table>
+<tr><td>Phone</td><td>{{ b.phone_fmt }}</td></tr>
+<tr><td>Email</td><td>{{ r.email or '(none found)' }}</td></tr>
+<tr><td>Address</td><td>{{ r.address or '(not listed)' }}</td></tr>
+<tr><td>Facebook</td><td>{% if r.facebook %}<a href="{{ r.facebook }}" target="_blank">{{ r.facebook }}</a>{% else %}(none found){% endif %}</td></tr>
+<tr><td>Hours</td><td>{{ r.hours or '(unknown)' }}</td></tr>
+<tr><td>Services</td><td>{{ r.services or '(not confirmed)' }}</td></tr>
+<tr><td>Notes</td><td>{{ r.notes }}</td></tr>
+<tr><td>Demo style</td><td>{{ style }}</td></tr>
+<tr><td>OSM id</td><td>{{ r.id }}</td></tr>
+</table></div>
+
+<div class="c"><h2>Messenger: first message (no link) <button onclick="cp(this)">Copy</button></h2><pre>{{ messenger }}</pre></div>
+<div class="c"><h2>Messenger: follow-up after they reply <button onclick="cp(this)">Copy</button></h2><pre>{{ followup }}</pre></div>
+<div class="c"><h2>Email draft <button onclick="cp(this)">Copy</button></h2>
+<p class="warn">Draft only. Add your real mailing address before sending (CAN-SPAM). Send one at a time, never in bulk.</p>
+<pre>{{ email }}</pre></div>
+<div class="c"><h2>Phone script <button onclick="cp(this)">Copy</button></h2>
+<p class="warn">Be honest about who you are. Check the Do Not Call list first. Don't text without permission (TCPA).</p>
+<pre>{{ script }}</pre></div>
+<p class="muted">Private file. Not published. {{ agency }}</p>
+</div>
+<script>function cp(b){navigator.clipboard.writeText(b.closest('.c').querySelector('pre').innerText);b.textContent='Copied!';setTimeout(function(){b.textContent='Copy'},1500)}</script>
+</body></html>

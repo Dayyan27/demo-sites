@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ agency }} | Websites for Main Street businesses</title>
+<meta name="description" content="{{ agency }} builds fast, mobile-friendly websites for small-town businesses.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--n:#1c2b4a;--o:#f28c28;--c:#fbf7f0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--c);color:var(--n);line-height:1.6}
+.w{width:min(1060px,90%);margin:auto}
+header{padding:22px 0}header .w{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Fraunces,serif;font-weight:700;font-size:1.3rem}.logo span{color:var(--o)}
+.hero{padding:80px 0 100px;text-align:center}
+h1{font-family:Fraunces,serif;font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.08;margin-bottom:1rem}
+h1 em{color:var(--o);font-style:normal}
+.sub{font-size:1.2rem;opacity:.8;max-width:620px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem;padding-bottom:90px}
+.card{background:#fff;border-radius:18px;padding:1.8rem;box-shadow:0 10px 30px -18px rgba(28,43,74,.4);opacity:0;transform:translateY(24px);transition:all .7s}
+.card.in{opacity:1;transform:none}
+.card b{display:block;font-family:Fraunces,serif;font-size:1.2rem;margin-bottom:.3rem}
+footer{background:var(--n);color:#fff;text-align:center;padding:26px;font-size:.9rem;opacity:.95}
+@media(prefers-reduced-motion:reduce){.card{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="logo">Front Porch <span>Digital</span></div></div></header>
+<main>
+<section class="hero"><div class="w">
+<h1>Websites for <em>Main Street</em> businesses</h1>
+<p class="sub">Fast, mobile-friendly websites for small-town shops, trades, and family businesses. Each demo here is a private design preview shared directly with the business owner.</p>
+</div></section>
+<section class="w grid">
+<div class="card"><b>Mobile first</b>Most customers search on their phone. Every site is built for small screens first.</div>
+<div class="card"><b>Tap to call</b>One tap from the page to your phone. No forms in the way.</div>
+<div class="card"><b>Found on Google</b>Clean code and local business details so search engines understand you.</div>
+<div class="card"><b>Simple pricing</b>One setup fee and low monthly hosting. No surprises.</div>
+</section>
+</main>
+<footer>&copy; <span id="y"></span> {{ agency }}</footer>
+<script>
+document.getElementById('y').textContent=new Date().getFullYear();
+var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in')}})},{threshold:.2});
+document.querySelectorAll('.card').forEach(function(c,i){c.style.transitionDelay=(i*.1)+'s';io.observe(c)});
+</script>
+</body></html>

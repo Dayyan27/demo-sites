@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Leads - {{ agency }}</title>
+<style>
+body{font-family:Segoe UI,system-ui,sans-serif;background:#f1f3f7;color:#1c2333;margin:0;padding:24px}
+.w{max-width:1200px;margin:auto}
+h1{margin:0 0 4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+input,select{padding:9px 12px;border:1px solid #cfd5e0;border-radius:8px;font-size:.95rem;background:#fff}
+input{flex:1;min-width:220px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #eef0f4;font-size:.92rem}
+th{background:#1c2b4a;color:#fff;cursor:pointer;user-select:none;position:sticky;top:0}
+tr:hover td{background:#f8fafc}
+a{color:#1d4ed8}
+.s{font-weight:700;text-align:center}
+.st{font-size:.78rem;padding:2px 8px;border-radius:99px;background:#e5e9f2}
+.st.demo_built,.st.published{background:#dcfce7;color:#166534}.st.verified{background:#dbeafe;color:#1e40af}
+.muted{color:#778}
+</style>
+</head>
+<body><div class="w">
+<h1>Lead list</h1>
+<div class="muted">{{ rows|length }} leads &middot; private, not published &middot; {{ agency }}</div>
+<div class="bar">
+  <input id="q" placeholder="Search name, town, phone...">
+  <select id="st"><option value="">All states</option>{% for s in rows|map(attribute='state')|unique|sort %}<option>{{ s }}</option>{% endfor %}</select>
+  <select id="cat"><option value="">All categories</option>{% for c in rows|map(attribute='category')|unique|sort %}<option>{{ c }}</option>{% endfor %}</select>
+  <select id="status"><option value="">All statuses</option>{% for c in rows|map(attribute='status')|unique|sort %}<option>{{ c }}</option>{% endfor %}</select>
+  <select id="demo"><option value="">Any</option><option value="1">Has demo</option><option value="0">No demo</option></select>
+</div>
+<table id="t">
+<thead><tr><th data-k="n">Score</th><th>Business</th><th>Category</th><th>Town</th><th>Phone</th><th>Email</th><th>Status</th><th>Demo</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr data-st="{{ r.state }}" data-cat="{{ r.category }}" data-status="{{ r.status }}" data-demo="{{ 1 if r.demo_url else 0 }}">
+<td class="s">{{ r.score }}</td>
+<td>{% if r.demo_url %}<a href="{{ r.slug }}.html">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td>
+<td>{{ r.category }}</td><td>{{ r.town }}, {{ r.state }}</td><td>{{ r.phone }}</td><td>{{ r.email }}</td>
+<td><span class="st {{ r.status }}">{{ r.status }}</span></td>
+<td>{% if r.demo_url %}<a href="{{ r.demo_url }}" target="_blank">open</a>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table>
+</div>
+<script>
+var q=document.getElementById('q'),f=['st','cat','status','demo'].map(function(i){return document.getElementById(i)});
+function run(){var t=q.value.toLowerCase();document.querySelectorAll('#t tbody tr').forEach(function(r){
+var ok=r.innerText.toLowerCase().indexOf(t)>-1&&f.every(function(s){return !s.value||r.dataset[s.id]===s.value});r.style.display=ok?'':'none'})}
+q.oninput=run;f.forEach(function(s){s.onchange=run});
+</script>
+</body></html>
