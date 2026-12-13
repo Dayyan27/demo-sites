@@ -1,4 +1,4 @@
-"""Phase 2: verify and enrich leads.
+﻿"""Phase 2: verify and enrich leads.
 
 Verification is done by web-searching "<name> <town> <state>" for each candidate (by the agent or by hand),
 then recording the result in a JSON file and applying it here.
@@ -41,7 +41,7 @@ def main():
                 break
 
     if a.apply:
-        with open(a.apply, encoding="utf-8") as f:
+        with open(a.apply, encoding="utf-8-sig") as f:
             res = json.load(f)
         by_id = {r["id"]: r for r in rows}
         kept = dropped = 0

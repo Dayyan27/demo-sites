@@ -1,4 +1,4 @@
-"""Phase 3 + 4: build a demo site (docs/<slug>/index.html) and a private client card (clients/<slug>.html).
+﻿"""Phase 3 + 4: build a demo site (docs/<slug>/index.html) and a private client card (clients/<slug>.html).
 
 Usage:
   python scripts/build_sites.py              # top 10 verified leads without a demo yet
@@ -432,6 +432,7 @@ def main():
     ap.add_argument("--slug", action="append")
     ap.add_argument("--force", action="store_true", help="rebuild even if a demo already exists")
     ap.add_argument("--rebuild-all", action="store_true", help="rebuild every lead that already has a demo")
+    ap.add_argument("--fb-only", action="store_true", help="client index lists only leads with a checked Facebook page ([fb-ok] in notes)")
     a = ap.parse_args()
 
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape(["html", "j2"]))
@@ -446,7 +447,8 @@ def main():
         log("nothing to build (need leads with status=verified; run verify.py first)")
     build(todo, env, a.force)
     write_leads(rows)
-    build_client_index(env, [r for r in rows if r["status"] not in ("rejected",)])
+    listed = [r for r in rows if r["demo_url"] and (not a.fb_only or "[fb-ok]" in r["notes"])]
+    build_client_index(env, listed)
     log(f"built {len(todo)} demo sites")
 
 
