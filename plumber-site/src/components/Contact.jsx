@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Clock, LoaderCircle, Mail, MapPin, Phone, Send } from "lucide-react";
 import { useRef, useState } from "react";
-import site, { img } from "../config.js";
+import site, { img, niche } from "../config.js";
 import { services } from "../content.js";
 import { Logo, Reveal, SectionHeading, SocialIcons } from "./ui.jsx";
 
@@ -219,7 +219,7 @@ export function FinalCTA() {
   return (
     <section aria-labelledby="final-title" className="bg-mist px-3 pb-3 sm:px-6 sm:pb-6">
       <div className="relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.5rem]">
-        <img src={img("house")} alt="Modern family home at dusk with warm lights on" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <img src={img("house")} alt={niche.houseAlt} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/30" />
         <div className="container-x py-24 sm:py-32">
           <Reveal>
@@ -227,11 +227,11 @@ export function FinalCTA() {
           </Reveal>
           <Reveal delay={0.1}>
             <h2 id="final-title" className="heading mt-5 max-w-3xl text-4xl leading-[1.02] text-white sm:text-6xl">
-              Let&apos;s keep your home&apos;s water flowing <span className="text-aqua italic">the way it should.</span>
+              {niche.finalTitle[0]} <span className="text-aqua italic">{niche.finalTitle[1]}</span>
             </h2>
           </Reveal>
           <Reveal delay={0.2}>
-            <p className="mt-6 max-w-xl text-lg text-white/70">Schedule your plumbing service today and see why your neighbors in {site.city} call us first.</p>
+            <p className="mt-6 max-w-xl text-lg text-white/70">{niche.finalText}</p>
           </Reveal>
           <Reveal delay={0.3} className="mt-10 flex flex-col gap-3 sm:flex-row">
             <a href="#contact" className="btn btn-aqua group px-7 py-4 text-base">
@@ -262,7 +262,7 @@ export function Footer() {
       <div className="container-x grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1.1fr_1.2fr]">
         <div>
           <Logo light />
-          <p className="mt-5 max-w-xs text-sm leading-relaxed">Licensed, insured and locally trusted plumbing for homes and businesses across {site.location}.</p>
+          <p className="mt-5 max-w-xs text-sm leading-relaxed">Licensed, insured and locally trusted {niche.trade} for homes and businesses across {site.location}.</p>
           <SocialIcons className="mt-6" />
         </div>
         <nav aria-label="Footer">

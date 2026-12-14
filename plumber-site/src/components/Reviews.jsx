@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Info, Plus, Quote, Star } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import site, { img } from "../config.js";
+import site, { img, niche } from "../config.js";
 import { faqs, testimonials } from "../content.js";
 import { Reveal, SectionHeading } from "./ui.jsx";
 
@@ -119,7 +119,7 @@ export function FAQ() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading eyebrow="FAQ" title={<>Questions? <span className="text-aqua-600 italic">We&apos;ve got answers.</span></>} text="The things homeowners ask us most. Can't find yours? Our team is one call away." />
           <Reveal delay={0.2} className="relative mt-10 overflow-hidden rounded-[1.75rem]">
-            <img src={img("shower")} alt="Modern shower with matte black fixtures" loading="lazy" className="aspect-[16/10] w-full object-cover" />
+            <img src={img("shower")} alt={niche.galleryAlt} loading="lazy" className="aspect-[16/10] w-full object-cover" />
             <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/90 to-transparent p-6 text-white">
               <p className="font-display text-xl font-semibold">Still have a question?</p>
               <a href={site.phoneHref} className="mt-1 font-bold text-aqua hover:underline">

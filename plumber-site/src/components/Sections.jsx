@@ -1,7 +1,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, CalendarCheck, CircleCheck, PhoneCall, Siren, Wrench } from "lucide-react";
 import { useRef } from "react";
-import site, { img } from "../config.js";
+import site, { img, niche } from "../config.js";
 import { reasons, steps } from "../content.js";
 import { Counter, Reveal, SectionHeading } from "./ui.jsx";
 import { rise, stagger } from "../motion.js";
@@ -22,11 +22,11 @@ export function WhyUs() {
       <div className="container-x grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
         <div ref={ref} className="relative mx-auto w-full max-w-lg lg:max-w-none">
           <Reveal className="relative overflow-hidden rounded-[2rem]">
-            <motion.img style={{ y, scale: 1.15 }} src={img("wrench")} alt="Plumber holding a pipe wrench in front of a wall of professional tools" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+            <motion.img style={{ y, scale: 1.15 }} src={img("wrench")} alt={niche.toolsAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
           </Reveal>
           <motion.div ref={ref2} style={{ y: y2 }} className="absolute -right-4 -bottom-10 w-1/2 sm:-right-10">
             <Reveal delay={0.2} className="overflow-hidden rounded-[1.5rem] border-8 border-white shadow-2xl">
-              <img src={img("pipes")} alt="New plumbing pipes installed inside a wall" loading="lazy" className="aspect-square w-full object-cover" />
+              <img src={img("pipes")} alt={niche.detailAlt} loading="lazy" className="aspect-square w-full object-cover" />
             </Reveal>
           </motion.div>
           <Reveal delay={0.3} className="absolute top-8 -left-3 sm:-left-8">
@@ -44,7 +44,7 @@ export function WhyUs() {
             eyebrow="Why choose us"
             title={
               <>
-                Plumbing done properly, <span className="text-aqua-600 italic">the first time.</span>
+                {niche.whyTitle[0]} <span className="text-aqua-600 italic">{niche.whyTitle[1]}</span>
               </>
             }
             text="We built our reputation one service call at a time by showing up when we say we will, explaining the problem honestly and leaving every home cleaner than we found it."
@@ -109,17 +109,17 @@ export function EmergencyCTA() {
         <div className="container-x flex flex-col items-center text-center">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-bold tracking-[0.2em] text-aqua uppercase">
-              <Siren className="h-4 w-4" aria-hidden="true" /> Plumbing emergency?
+              <Siren className="h-4 w-4" aria-hidden="true" /> {niche.emergencyBadge}
             </span>
           </Reveal>
           <Reveal delay={0.1}>
             <h2 id="emergency-title" className="heading mt-6 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">
-              Burst pipe or flooding? Don&apos;t wait. Call us right now.
+              {niche.emergencyTitle}
             </h2>
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-5 max-w-xl text-base font-medium text-ink/70 sm:text-lg">
-              Every minute counts when water is where it shouldn&apos;t be. Shut off your main valve if you can, then call. We&apos;ll guide you through it.
+              {niche.emergencyText}
             </p>
           </Reveal>
           <Reveal delay={0.3}>
@@ -148,10 +148,10 @@ export function About() {
             eyebrow="About us"
             title={
               <>
-                Your neighborhood plumbers, <span className="text-aqua-600 italic">built on trust.</span>
+                {niche.aboutTitle[0]} <span className="text-aqua-600 italic">{niche.aboutTitle[1]}</span>
               </>
             }
-            text={`${site.fullName} is a local, family-minded plumbing company serving ${site.location} and the surrounding communities. We started with a simple idea: treat every customer's home like our own and never leave a job until it's done right.`}
+            text={`${site.fullName} is a local, family-minded ${niche.company} serving ${site.location} and the surrounding communities. We started with a simple idea: treat every customer's home like our own and never leave a job until it's done right.`}
           />
           <Reveal delay={0.2}>
             <p className="mt-5 leading-relaxed text-navy-900/65">
@@ -177,7 +177,7 @@ export function About() {
 
         <div ref={ref} className="relative order-1 lg:order-2">
           <Reveal className="overflow-hidden rounded-[2rem]">
-            <motion.img style={{ y, scale: 1.15 }} src={img("about")} alt="Plumber in work overalls repairing pipes in a modern bathroom" loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/5]" />
+            <motion.img style={{ y, scale: 1.15 }} src={img("about")} alt={niche.aboutAlt} loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/5]" />
           </Reveal>
           <Reveal delay={0.25} className="absolute right-4 -bottom-8 left-4 sm:right-auto sm:-left-8 sm:w-72">
             <div className="flex items-center gap-4 rounded-2xl bg-ink p-5 text-white shadow-2xl">

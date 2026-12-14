@@ -1,9 +1,10 @@
-"""Send the first outreach email to plumber leads through Gmail (credentials from scripts/email_setup.py).
+"""Send the first outreach email to trade leads through Gmail (accounts saved with scripts/email_setup.py).
 
     python scripts/send_emails.py                       # dry run: list who would be emailed, send nothing
-    python scripts/send_emails.py --send --limit 10     # actually send to the next 10 (max 20/day)
+    python scripts/send_emails.py --send --limit 60     # send to the next 60 (20/day per Gmail account)
     python scripts/send_emails.py --send --only slug-a,slug-b
 
+Sends rotate between all saved Gmail accounts; replies are directed to the main account (Reply-To).
 Only leads with status verified/demo_built and an email are contacted; each is emailed once and then marked "emailed".
 Mark people who say no with status "opted_out" in leads/leads.csv so they are never emailed again.
 """
@@ -19,28 +20,36 @@ from email.utils import formataddr, make_msgid
 import keyring
 
 from build_sites import outreach
-from common import BUSINESS_NAME, LOG_FILE, MAILING_ADDRESS, OWNER_NAME, log, read_leads, write_leads
+from common import TRADES, BUSINESS_NAME, LOG_FILE, MAILING_ADDRESS, OWNER_NAME, log, read_leads, write_leads
+from email_setup import SERVICE, accounts
 
-SERVICE = "web-agency-gmail"
-DAILY_CAP = 20
+DAILY_CAP = 20  # per Gmail account
 READY = ("verified", "demo_built")
 
 
-def sent_today():
+def sent_today(sender, main):
+    """Emails this account sent today (older log lines without 'via' belong to the main account)."""
     today = datetime.date.today().isoformat()
+    n = 0
     try:
-        return sum(1 for line in open(LOG_FILE, encoding="utf-8") if line.startswith(today) and "email sent:" in line)
+        for line in open(LOG_FILE, encoding="utf-8"):
+            if line.startswith(today) and "email sent:" in line:
+                via = line.rsplit(" via ", 1)[1].strip() if " via " in line else main
+                n += via == sender
     except FileNotFoundError:
-        return 0
+        pass
+    return n
 
 
-def build_message(r, sender):
+def build_message(r, sender, reply_to=None):
     text, *_ = outreach(r, r.get("demo_url", ""), "")
     subject, body = text.split("\n", 1)
     msg = EmailMessage()
     msg["Subject"] = subject.removeprefix("Subject:").strip()
     msg["From"] = formataddr((f"{OWNER_NAME} | {BUSINESS_NAME}", sender))
     msg["To"] = r["email"].strip()
+    if reply_to and reply_to != sender:
+        msg["Reply-To"] = reply_to
     msg["Message-ID"] = make_msgid(domain="gmail.com")
     msg.set_content(body.strip() + "\n")
     return msg
@@ -49,50 +58,68 @@ def build_message(r, sender):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--send", action="store_true", help="really send (default is a dry run)")
-    ap.add_argument("--limit", type=int, default=10)
+    ap.add_argument("--limit", type=int, default=60)
     ap.add_argument("--only", default="", help="comma-separated slugs")
     a = ap.parse_args()
 
+    accts = accounts()
+    if not accts:
+        sys.exit("No Gmail accounts saved. Run: python scripts/email_setup.py")
+    main_acct = accts[0]
+    room = {s: max(0, DAILY_CAP - sent_today(s, main_acct)) for s in accts}
+
     rows = read_leads()
     only = {s.strip() for s in a.only.split(",") if s.strip()}
-    queue = [r for r in rows if r["category"].lower() == "plumber" and r["email"].strip()
+    queue = [r for r in rows if r["category"].lower() in TRADES and r["email"].strip()
              and r["status"] in READY and (not only or r["slug"] in only)]
-    room = max(0, DAILY_CAP - sent_today())
-    queue = queue[:min(a.limit, room)]
+    queue = queue[:min(a.limit, sum(room.values()))]
+
+    # Assign senders round-robin among accounts that still have room today.
+    plan, left = [], dict(room)
+    for r in queue:
+        for s in sorted(left, key=lambda x: -left[x]):
+            if left[s] > 0:
+                plan.append((r, s)); left[s] -= 1
+                break
 
     if not a.send:
-        print(f"DRY RUN - {len(queue)} would be emailed (daily room left: {room}):")
-        for r in queue:
-            print(f"  {r['slug']:<50} {r['email']}")
-        if queue:
-            print("\n--- sample email ---\n" + build_message(queue[0], "you@gmail.com").as_string())
+        print(f"DRY RUN - {len(plan)} would be emailed. Room today: " + ", ".join(f"{s} {n}" for s, n in room.items()))
+        for r, s in plan:
+            print(f"  {r['slug']:<50} {r['email']:<38} via {s}")
+        if plan:
+            print("\n--- sample email ---\n" + build_message(plan[0][0], plan[0][1], main_acct).as_string())
         return
 
     if not MAILING_ADDRESS.strip():
         sys.exit("Set MAILING_ADDRESS in scripts/common.py first (required by CAN-SPAM/CASL).")
-    sender = keyring.get_password(SERVICE, "user")
-    pw = sender and keyring.get_password(SERVICE, sender)
-    if not pw:
-        sys.exit("No Gmail credentials saved. Run: python scripts/email_setup.py")
 
-    sent = 0
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
-        s.login(sender, pw)
-        for i, r in enumerate(queue):
+    conns, sent = {}, 0
+    try:
+        for i, (r, s) in enumerate(plan):
             try:
-                s.send_message(build_message(r, sender))
-            except smtplib.SMTPException as e:
-                log(f"email FAILED: {r['slug']} <{r['email']}>: {e}")
-                print(f"FAILED {r['slug']}: {e}")
+                if s not in conns:
+                    conns[s] = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60)
+                    conns[s].login(s, keyring.get_password(SERVICE, s))
+                conns[s].send_message(build_message(r, s, main_acct))
+            except (smtplib.SMTPException, OSError) as e:
+                conns.pop(s, None)
+                log(f"email FAILED: {r['slug']} <{r['email']}> via {s}: {e}")
+                print(f"FAILED {r['slug']} via {s}: {e}")
                 continue
             r["status"] = "emailed"
-            r["notes"] = f"[emailed {datetime.date.today().isoformat()}] " + r["notes"]
+            r["notes"] = f"[emailed {datetime.date.today().isoformat()} via {s}] " + r["notes"]
             write_leads(rows)  # save after each send so a crash never causes a double email
-            log(f"email sent: {r['slug']} <{r['email']}>")
+            log(f"email sent: {r['slug']} <{r['email']}> via {s}")
             sent += 1
-            print(f"sent {sent}/{len(queue)}: {r['name']} <{r['email']}>")
-            if i < len(queue) - 1:
-                time.sleep(random.uniform(45, 120))  # space out sends so Gmail doesn't flag the account
+            print(f"sent {sent}/{len(plan)}: {r['name']} <{r['email']}> via {s}")
+            if i < len(plan) - 1:
+                time.sleep(random.uniform(45, 120))  # space out sends so Gmail doesn't flag the accounts
+    finally:
+        for c in conns.values():
+            try:
+                c.quit()
+            except Exception:
+                pass
     print(f"done: {sent} sent")
 
 

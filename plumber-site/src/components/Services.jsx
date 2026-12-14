@@ -1,12 +1,12 @@
-import { motion } from "framer-motion";
+﻿import { motion } from "framer-motion";
 import { ArrowUpRight, BadgeDollarSign, ShieldCheck, ThumbsUp, Users } from "lucide-react";
-import { img } from "../config.js";
+import { img, niche } from "../config.js";
 import { services } from "../content.js";
-import { SectionHeading } from "./ui.jsx";
+import { SectionHeading, TradeMark } from "./ui.jsx";
 import { rise, stagger } from "../motion.js";
 
 const trust = [
-  [ShieldCheck, "Licensed & Insured", "Fully licensed plumbers and liability coverage on every job."],
+  [ShieldCheck, "Licensed & Insured", `Qualified ${niche.pros} and liability coverage on every job.`],
   [Users, "Experienced Technicians", "Skilled, background-checked pros who arrive prepared."],
   [BadgeDollarSign, "Upfront Pricing", "A clear, written price before any work begins."],
   [ThumbsUp, "Satisfaction Guaranteed", "We are not done until you are happy with the result."],
@@ -40,9 +40,7 @@ export function TrustBar() {
           {[...services, ...services].map((s, i) => (
             <span key={i} className="flex items-center gap-10 font-display text-4xl font-semibold text-white/15 italic sm:text-6xl">
               {s.title}
-              <svg viewBox="0 0 24 24" className="h-6 w-6 fill-aqua/60">
-                <path d="M12 2c-3 4.2-6 7.1-6 10.5a6 6 0 0 0 12 0C18 9.1 15 6.2 12 2Z" />
-              </svg>
+              <TradeMark className="h-6 w-6 opacity-60" />
             </span>
           ))}
         </div>
@@ -60,10 +58,10 @@ export function Services({ onSelect }) {
             eyebrow="Our services"
             title={
               <>
-                Complete plumbing care, <span className="text-aqua-600 italic">under one roof.</span>
+                {niche.servicesTitle[0]} <span className="text-aqua-600 italic">{niche.servicesTitle[1]}</span>
               </>
             }
-            text="Whatever is happening behind your walls or under your sink, our team has the tools, training and parts on hand to handle it properly."
+            text={niche.servicesText}
           />
           <a href="#contact" className="btn btn-outline w-fit shrink-0">
             Request a service <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -1,10 +1,11 @@
-"""Build a private, personalized copy of the premium plumber site (plumber-site/) for each plumber lead.
+﻿"""Build a private, personalized copy of the premium trade site (plumber-site/) for each trade lead
+(plumber, electrician, hvac, roofer, landscaper; the trade picks the copy and photos via `niche`).
 
 Output: drafts/<slug>/ (opens straight from disk, no server needed) and drafts/_template/ (AquaFlow demo).
-Then regenerates clients/index.html for plumbers.
+Then regenerates clients/index.html for all trade leads.
 
-    python scripts/plumber_drafts.py            # all non-rejected plumbers with a public email
-    python scripts/plumber_drafts.py --all      # every non-rejected plumber lead
+    python scripts/plumber_drafts.py            # all non-rejected trade leads with a public email
+    python scripts/plumber_drafts.py --all      # every non-rejected trade lead
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ import shutil
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from build_sites import build_client_index, lead_context, outreach
-from common import BUSINESS_NAME, CLIENTS_DIR, DRAFTS_DIR, ROOT, TEMPLATES_DIR, log, read_leads, write_leads
+from common import TRADES, BUSINESS_NAME, CLIENTS_DIR, DRAFTS_DIR, ROOT, TEMPLATES_DIR, log, read_leads, write_leads
 
 DIST = os.path.join(ROOT, "plumber-site", "dist")
 CA = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
@@ -64,9 +65,12 @@ def parse_hours(s):
 
 
 def config_for(r):
-    m = re.match(r"^(.+?)\s+(Plumbing.*)$", r["name"].strip())
+    m = re.match(r"^(.+?)\s+((?:Plumbing|Electric|Electrical|Heating|HVAC|Air|Mechanical|Roofing|Landscaping|Lawn|Exteriors)\b.*)$", r["name"].strip())
+    if m and re.search(r"(\band|&)$", m.group(1)):
+        m = None
     name, tagline = (m.group(1), m.group(2)) if m else (r["name"].strip(), "")
     return {
+        "niche": r["category"].lower(),
         "name": name,
         "tagline": tagline,
         "phone": fmt_phone(r["phone"]),
@@ -102,19 +106,19 @@ def write_site(out_dir, html, cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", help="include plumbers without a public email")
+    ap.add_argument("--all", action="store_true", help="include trade leads without a public email")
     a = ap.parse_args()
 
     html = single_file_html()
     write_site(os.path.join(DRAFTS_DIR, "_template"), html, None)
     rows = read_leads()
-    plumbers = [r for r in rows if r["category"].lower() == "plumber" and r["slug"]
+    plumbers = [r for r in rows if r["category"].lower() in TRADES and r["slug"]
                 and r["status"] != "rejected" and (a.all or r["email"].strip())]
     for r in plumbers:
         write_site(os.path.join(DRAFTS_DIR, r["slug"]), html, config_for(r))
         if r["status"] in ("verified", "candidate"):
             r["status"] = "demo_built"
-        log(f"plumber preview built: {r['slug']}")
+        log(f"preview built: {r['slug']}")
     write_leads(rows)
 
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape(["html", "j2"]))
@@ -124,12 +128,12 @@ def main():
         email, messenger, followup, script = outreach(r, r["demo_url"] or "[demo link - not hosted yet]", b["phone_fmt"])
         local = os.path.join(DRAFTS_DIR, r["slug"], "index.html")
         with open(os.path.join(CLIENTS_DIR, f"{r['slug']}.html"), "w", encoding="utf-8") as f:
-            f.write(card_t.render(r=r, b=b, demo_url=r["demo_url"], style="AquaFlow premium",
+            f.write(card_t.render(r=r, b=b, demo_url=r["demo_url"], style=f"Premium {r['category'].lower()} template",
                                   local_file="file:///" + local.replace("\\", "/").replace(" ", "%20"),
                                   email=email, messenger=messenger, followup=followup, script=script,
                                   ca=r["state"] in CA, agency=BUSINESS_NAME))
     build_client_index(env, plumbers)
-    print(f"built {len(plumbers)} plumber previews + drafts/_template; updated clients/index.html")
+    print(f"built {len(plumbers)} trade previews + drafts/_template; updated clients/index.html")
 
 
 if __name__ == "__main__":

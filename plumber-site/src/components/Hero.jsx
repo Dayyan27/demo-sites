@@ -1,10 +1,9 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, BadgeCheck, Phone, ShieldCheck, Star, ThumbsUp, Wrench } from "lucide-react";
 import { useRef } from "react";
-import site, { img } from "../config.js";
+import site, { img, niche } from "../config.js";
 
 const ease = [0.22, 1, 0.36, 1];
-const lines = [["Reliable", "Plumbing."], ["Done", "Right."], ["Every", "Time."]];
 
 export default function Hero() {
   const ref = useRef(null);
@@ -19,7 +18,7 @@ export default function Hero() {
       <div className="relative isolate min-h-[100svh] overflow-hidden rounded-[2rem] bg-navy-900 sm:min-h-[52rem] sm:rounded-[2.5rem] lg:min-h-[100svh] lg:max-h-[60rem]">
         <motion.img
           src={img("hero")}
-          alt="Bright modern bathroom with a glass shower and new vanity plumbing"
+          alt={niche.heroAlt}
           style={{ y: imgY, scale: imgScale }}
           className="absolute inset-0 -z-20 h-full w-full object-cover"
           fetchPriority="high"
@@ -42,11 +41,11 @@ export default function Hero() {
             className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold tracking-wide text-white backdrop-blur-md"
           >
             <BadgeCheck className="h-4 w-4 text-aqua" aria-hidden="true" />
-            Trusted local plumbers serving {site.location}
+            Trusted local {niche.pros} serving {site.location}
           </motion.p>
 
           <h1 className="heading mt-7 max-w-4xl text-[2.9rem] leading-[0.98] text-white uppercase sm:text-7xl lg:text-[5.6rem]">
-            {lines.map((line, i) => (
+            {niche.heroLines.map((line, i) => (
               <span key={i} className="block">
                 {line.map((w, j) => {
                   const d = 0.45 + (i * 2 + j) * 0.08;
@@ -73,8 +72,7 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 1.05, ease }}
             className="mt-7 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg"
           >
-            From emergency leaks and stubborn clogs to water heaters and full repipes, {site.fullName} delivers honest,
-            code-compliant plumbing for homes and businesses, with upfront pricing and a team that respects your space.
+            {niche.heroText}
           </motion.p>
 
           <motion.div
@@ -122,12 +120,12 @@ export default function Hero() {
             className="rounded-3xl border border-white/20 bg-white/10 p-4 text-white shadow-2xl backdrop-blur-xl"
           >
             <div className="flex gap-4">
-              <img src={img("tech-sink")} alt="Plumber repairing a sink drain" className="h-20 w-20 rounded-2xl object-cover" loading="lazy" />
+              <img src={img("tech-sink")} alt={niche.cardAlt} className="h-20 w-20 rounded-2xl object-cover" loading="lazy" />
               <div>
                 <p className="flex items-center gap-1.5 text-xs font-bold text-aqua">
-                  <span className="h-1.5 w-1.5 rounded-full bg-aqua" /> Plumbers on call now
+                  <span className="h-1.5 w-1.5 rounded-full bg-aqua" /> {niche.cardBadge}
                 </p>
-                <p className="mt-1 font-display text-lg leading-tight font-semibold">Leak? Clog? No hot water?</p>
+                <p className="mt-1 font-display text-lg leading-tight font-semibold">{niche.cardQ}</p>
                 <a href={site.phoneHref} className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-white/80 hover:text-aqua">
                   {site.phone} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>

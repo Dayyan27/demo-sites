@@ -2,19 +2,19 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import site from "./config.js";
+import site, { niche } from "./config.js";
 
-document.title = `${site.fullName} | Trusted Plumbers in ${site.location}`;
+document.title = `${site.fullName} | ${niche.metaTitle} in ${site.location}`;
 document
   .querySelector('meta[name="description"]')
   ?.setAttribute(
     "content",
-    `${site.fullName} provides emergency plumbing, drain cleaning, water heater repair, leak detection and pipe replacement in ${site.location} and nearby areas. Call ${site.phone}.`,
+    `${site.fullName} ${niche.metaDesc} in ${site.location} and nearby areas. Call ${site.phone}.`,
   );
 
 const schema = {
   "@context": "https://schema.org",
-  "@type": "Plumber",
+  "@type": niche.schema,
   name: site.fullName,
   telephone: site.phoneHref.replace("tel:", ""),
   areaServed: site.serviceAreas,

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import site from "../config.js";
+import site, { niche } from "../config.js";
 import { Logo } from "./ui.jsx";
 
 const links = [
@@ -30,7 +30,7 @@ export function AnnouncementBar() {
         </p>
         <div className="hidden items-center gap-6 md:flex">
           <span className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-aqua" aria-hidden="true" /> Licensed &amp; insured plumbers
+            <ShieldCheck className="h-4 w-4 text-aqua" aria-hidden="true" /> Licensed &amp; insured {niche.pros}
           </span>
           <span className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-aqua" aria-hidden="true" /> Same-day appointments

@@ -1,6 +1,20 @@
 import { motion, useInView, useReducedMotion, animate } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { House, Leaf, Snowflake, Zap } from "lucide-react";
 import site from "../config.js";
+
+const tradeIcons = { electrician: Zap, hvac: Snowflake, roofer: House, landscaper: Leaf };
+
+export function TradeMark({ className = "h-6 w-6", color = "#22d3c5" }) {
+  const Icon = tradeIcons[site.niche];
+  if (Icon) return <Icon className={className} color={color} strokeWidth={2.4} aria-hidden="true" />;
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <path d="M16 3.5c-4 5.6-8 9.5-8 14a8 8 0 0 0 16 0c0-4.5-4-8.4-8-14Z" fill={color} />
+      <path d="M12.5 19a3.5 3.5 0 0 0 3.5 3.5" stroke="#08152b" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -50,10 +64,7 @@ export function Logo({ light = false, className = "" }) {
   return (
     <a href="#top" className={`group flex items-center gap-2.5 ${className}`} aria-label={`${site.fullName} home`}>
       <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform ${light ? "bg-white/10 ring-1 ring-white/15" : "bg-ink"} duration-500 group-hover:rotate-[-8deg]`}>
-        <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
-          <path d="M16 3.5c-4 5.6-8 9.5-8 14a8 8 0 0 0 16 0c0-4.5-4-8.4-8-14Z" fill="#22d3c5" />
-          <path d="M12.5 19a3.5 3.5 0 0 0 3.5 3.5" stroke="#08152b" strokeWidth="2" strokeLinecap="round" fill="none" />
-        </svg>
+        <TradeMark />
       </span>
       <span className="leading-none">
         <span className={`block font-display text-xl font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>

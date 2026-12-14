@@ -15,6 +15,8 @@ LOG_FILE = os.path.join(LEADS_DIR, "run.log")
 
 BUSINESS_NAME = "Front Porch Digital"
 OWNER_NAME = "Dayyan Saleem"
+# Trades handled by the premium template (plumber-site/src/niches.js); leads.csv category values.
+TRADES = ("plumber", "electrician", "hvac", "roofer", "landscaper")
 # Physical mailing address required in every cold email (CAN-SPAM / CASL). A PO box or virtual mailbox is fine.
 MAILING_ADDRESS = "House 83A, Street No 3, Green Avenue Housing Society, DHA Phase 8, Lahore 54000, Pakistan"
 GITHUB_USER = "Dayyan27"
