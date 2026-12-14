@@ -1,4 +1,4 @@
-"""Phase 3 + 4: build a demo site (docs/<slug>/index.html) and a private client card (clients/<slug>.html).
+﻿"""Phase 3 + 4: build a demo site (docs/<slug>/index.html) and a private client card (clients/<slug>.html).
 
 Usage:
   python scripts/build_sites.py              # top 10 verified leads without a demo yet
@@ -321,7 +321,11 @@ def fmt_phone(p):
 
 
 def short_name(name):
-    return name if len(name) <= 24 else re.split(r"\s[-&|,]\s|,", name)[0][:28]
+    name = re.sub(r"[,\s]+(LLC|L\.L\.C\.|Inc\.?|Ltd\.?|LTD|Co\.)$", "", name.strip(), flags=re.I).strip()
+    if len(name) <= 32:
+        return name
+    name = re.split(r"\s[-|]\s|,|\(", name)[0].strip()
+    return name if len(name) <= 32 else re.sub(r"\s+(and|&|-)$", "", name[:33].rsplit(" ", 1)[0])
 
 
 def pick(lst, seed):
