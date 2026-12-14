@@ -25,7 +25,7 @@ a{color:#1d4ed8}
 </head>
 <body><div class="w">
 <h1>Lead list</h1>
-<div class="muted">{{ rows|length }} leads &middot; private, not published &middot; {{ agency }}</div>
+<div class="muted">{{ rows|length }} leads &middot; private, not published &middot; {{ agency }}{% if '_template' in drafts %} &middot; <a href="../drafts/_template/index.html" target="_blank">Open website template (AquaFlow demo)</a>{% endif %}</div>
 <div class="bar">
   <input id="q" placeholder="Search name, town, phone...">
   <select id="st"><option value="">All states</option>{% for s in rows|map(attribute='state')|unique|sort %}<option>{{ s }}</option>{% endfor %}</select>
@@ -42,7 +42,7 @@ a{color:#1d4ed8}
 <td><a href="{{ r.slug }}.html">{{ r.name }}</a></td>
 <td>{{ r.category }}</td><td>{{ r.town }}, {{ r.state }}</td><td>{{ r.phone }}</td><td>{{ r.email }}</td>
 <td><span class="st {{ r.status }}">{{ r.status }}</span></td>
-<td>{% if r.demo_url %}<a href="{{ r.demo_url }}" target="_blank">live</a>{% elif r.slug in drafts %}<a href="../drafts/{{ r.slug }}/index.html" target="_blank">draft</a>{% endif %}</td>
+<td>{% if r.demo_url %}<a href="{{ r.demo_url }}" target="_blank">live</a>{% elif r.slug in drafts %}<a href="../drafts/{{ r.slug }}/index.html" target="_blank">preview</a>{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody></table>

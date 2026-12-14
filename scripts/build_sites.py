@@ -442,6 +442,8 @@ def has_card(r):
 def build_client_index(env, rows):
     t = env.get_template("clients_index.html.j2")
     drafts = {r["slug"] for r in rows if os.path.exists(os.path.join(DRAFTS_DIR, r["slug"], "index.html"))}
+    if os.path.exists(os.path.join(DRAFTS_DIR, "_template", "index.html")):
+        drafts.add("_template")
     with open(os.path.join(CLIENTS_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(t.render(rows=rows, drafts=drafts, agency=BUSINESS_NAME))
 
