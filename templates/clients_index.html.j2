@@ -37,12 +37,12 @@ a{color:#1d4ed8}
 <thead><tr><th data-k="n">Score</th><th>Business</th><th>Category</th><th>Town</th><th>Phone</th><th>Email</th><th>Status</th><th>Demo</th></tr></thead>
 <tbody>
 {% for r in rows %}
-<tr data-st="{{ r.state }}" data-cat="{{ r.category }}" data-status="{{ r.status }}" data-demo="{{ 1 if r.demo_url else 0 }}">
+<tr data-st="{{ r.state }}" data-cat="{{ r.category }}" data-status="{{ r.status }}" data-demo="{{ 1 if r.demo_url or r.slug in drafts else 0 }}">
 <td class="s">{{ r.score }}</td>
-<td>{% if r.demo_url %}<a href="{{ r.slug }}.html">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td>
+<td><a href="{{ r.slug }}.html">{{ r.name }}</a></td>
 <td>{{ r.category }}</td><td>{{ r.town }}, {{ r.state }}</td><td>{{ r.phone }}</td><td>{{ r.email }}</td>
 <td><span class="st {{ r.status }}">{{ r.status }}</span></td>
-<td>{% if r.demo_url %}<a href="{{ r.demo_url }}" target="_blank">open</a>{% endif %}</td>
+<td>{% if r.demo_url %}<a href="{{ r.demo_url }}" target="_blank">live</a>{% elif r.slug in drafts %}<a href="../drafts/{{ r.slug }}/index.html" target="_blank">draft</a>{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody></table>

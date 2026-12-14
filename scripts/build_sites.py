@@ -11,10 +11,11 @@ import html
 import json
 import os
 import re
+import shutil
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from common import (BUSINESS_NAME, CLIENTS_DIR, DOCS_DIR, OWNER_NAME, PAGES_BASE, TEMPLATES_DIR,
+from common import (BUSINESS_NAME, CLIENTS_DIR, DOCS_DIR, DRAFTS_DIR, OWNER_NAME, PAGES_BASE, TEMPLATES_DIR,
                     log, read_leads, write_leads)
 
 # ---------------------------------------------------------------- icons (24x24 stroke)
@@ -405,18 +406,23 @@ No pressure at all - would it be okay if I followed up in a couple of days?"""
     return email, messenger, followup, script
 
 
-def build(rows, env, force=False):
+def build(rows, env, force=False, host=False):
     site_t = env.get_template("site.html.j2")
     card_t = env.get_template("client.html.j2")
     built = []
     for r in rows:
         ctx = lead_context(r)
-        out_dir = os.path.join(DOCS_DIR, r["slug"])
+        # Drafts stay private; only clients who said yes get hosted on GitHub Pages.
+        out_dir = os.path.join(DOCS_DIR if host else DRAFTS_DIR, r["slug"])
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(site_t.render(**ctx))
-        demo_url = f"{PAGES_BASE}/{r['slug']}/"
-        email, messenger, followup, script = outreach(r, demo_url, ctx["b"]["phone_fmt"])
+        if host:
+            shutil.rmtree(os.path.join(DRAFTS_DIR, r["slug"]), ignore_errors=True)
+        else:
+            shutil.rmtree(os.path.join(DOCS_DIR, r["slug"]), ignore_errors=True)
+        demo_url = f"{PAGES_BASE}/{r['slug']}/" if host else ""
+        email, messenger, followup, script = outreach(r, demo_url or "[demo link - not hosted yet]", ctx["b"]["phone_fmt"])
         with open(os.path.join(CLIENTS_DIR, f"{r['slug']}.html"), "w", encoding="utf-8") as f:
             f.write(card_t.render(r=r, b=ctx["b"], demo_url=demo_url, style=ctx["s"]["name"],
                                   local_file="file:///" + os.path.join(out_dir, "index.html").replace("\\", "/").replace(" ", "%20"),
@@ -430,10 +436,15 @@ def build(rows, env, force=False):
     return built
 
 
+def has_card(r):
+    return bool(r["slug"]) and os.path.exists(os.path.join(CLIENTS_DIR, f"{r['slug']}.html"))
+
+
 def build_client_index(env, rows):
     t = env.get_template("clients_index.html.j2")
+    drafts = {r["slug"] for r in rows if os.path.exists(os.path.join(DRAFTS_DIR, r["slug"], "index.html"))}
     with open(os.path.join(CLIENTS_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(t.render(rows=rows, agency=BUSINESS_NAME))
+        f.write(t.render(rows=rows, drafts=drafts, agency=BUSINESS_NAME))
 
 
 def main():
@@ -442,6 +453,8 @@ def main():
     ap.add_argument("--slug", action="append")
     ap.add_argument("--force", action="store_true", help="rebuild even if a demo already exists")
     ap.add_argument("--rebuild-all", action="store_true", help="rebuild every lead that already has a demo")
+    ap.add_argument("--host", action="store_true",
+                    help="publish to docs/ (GitHub Pages); default builds a private draft in drafts/")
     ap.add_argument("--states", help="comma list; client index lists only these states/provinces")
     ap.add_argument("--fb-only", action="store_true", help="client index lists only leads with a checked Facebook page ([fb-ok] in notes)")
     a = ap.parse_args()
@@ -451,14 +464,14 @@ def main():
     if a.slug:
         todo = [r for r in rows if r["slug"] in a.slug]
     elif a.rebuild_all:
-        todo = [r for r in rows if r["demo_url"]]
+        todo = [r for r in rows if r["demo_url"] or has_card(r)]
     else:
         todo = [r for r in rows if r["status"] == "verified" and (a.force or not r["demo_url"])][:a.top]
     if not todo:
         log("nothing to build (need leads with status=verified; run verify.py first)")
-    build(todo, env, a.force)
+    build(todo, env, a.force, a.host)
     write_leads(rows)
-    listed = [r for r in rows if r["demo_url"] and (not a.fb_only or "[fb-ok]" in r["notes"])]
+    listed = [r for r in rows if (r["demo_url"] or has_card(r)) and (not a.fb_only or "[fb-ok]" in r["notes"])]
     if a.states:
         want = {s.strip().upper() for s in a.states.split(",")}
         listed = [r for r in listed if r["state"] in want]

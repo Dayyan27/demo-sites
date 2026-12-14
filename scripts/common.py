@@ -8,6 +8,7 @@ LEADS_DIR = os.path.join(ROOT, "leads")
 CACHE_DIR = os.path.join(LEADS_DIR, "cache")
 CLIENTS_DIR = os.path.join(ROOT, "clients")
 DOCS_DIR = os.path.join(ROOT, "docs")
+DRAFTS_DIR = os.path.join(ROOT, "drafts")  # private demos, never published
 TEMPLATES_DIR = os.path.join(ROOT, "templates")
 LEADS_CSV = os.path.join(LEADS_DIR, "leads.csv")
 LOG_FILE = os.path.join(LEADS_DIR, "run.log")
@@ -22,7 +23,7 @@ COLUMNS = ["id", "slug", "name", "category", "town", "state", "address", "phone"
            "facebook", "maps_url", "hours", "services", "score", "status", "demo_url", "notes",
            "town_pop", "lat", "lon"]
 
-for d in (LEADS_DIR, CACHE_DIR, CLIENTS_DIR, DOCS_DIR):
+for d in (LEADS_DIR, CACHE_DIR, CLIENTS_DIR, DOCS_DIR, DRAFTS_DIR):
     os.makedirs(d, exist_ok=True)
 
 

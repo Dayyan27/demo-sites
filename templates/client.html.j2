@@ -28,8 +28,8 @@ button{background:#f28c28;color:#fff;border:0;border-radius:6px;padding:6px 12px
   <div class="score">Score {{ r.score }}/10 &middot; {{ r.status }}</div>
 </div>
 <div class="btns">
-  <a href="{{ demo_url }}" target="_blank">Live demo</a>
-  <a href="{{ local_file }}" target="_blank">Local demo file</a>
+  {% if demo_url %}<a href="{{ demo_url }}" target="_blank">Live demo</a>{% else %}<span>Not hosted yet (draft only)</span>{% endif %}
+  <a href="{{ local_file }}" target="_blank">{{ 'Local demo file' if demo_url else 'Preview draft' }}</a>
   <a href="tel:{{ b.phone_tel }}">Call {{ b.phone_fmt }}</a>
   {% if r.facebook %}<a href="{{ r.facebook }}" target="_blank">Facebook</a>{% endif %}
   <a href="{{ r.maps_url }}" target="_blank">Google Maps</a>
