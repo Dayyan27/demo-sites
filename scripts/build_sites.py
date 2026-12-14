@@ -454,6 +454,7 @@ def main():
     ap.add_argument("--rebuild-all", action="store_true", help="rebuild every lead that already has a demo")
     ap.add_argument("--host", action="store_true",
                     help="publish to docs/ (GitHub Pages); default builds a private draft in drafts/")
+    ap.add_argument("--category", help="client index lists only this category, e.g. Plumber")
     ap.add_argument("--states", help="comma list; client index lists only these states/provinces")
     ap.add_argument("--fb-only", action="store_true", help="client index lists only leads with a checked Facebook page ([fb-ok] in notes)")
     a = ap.parse_args()
@@ -474,6 +475,8 @@ def main():
     if a.states:
         want = {s.strip().upper() for s in a.states.split(",")}
         listed = [r for r in listed if r["state"] in want]
+    if a.category:
+        listed = [r for r in listed if r["category"].lower() == a.category.lower()]
     build_client_index(env, listed)
     log(f"built {len(todo)} demo sites")
 
