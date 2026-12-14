@@ -373,17 +373,15 @@ def outreach(r, demo_url, phone_fmt):
     ca = country_of(r) == "CA"
     tld = ".ca" if ca else ".com"
     law = "CASL" if ca else "CAN-SPAM"
-    email = f"""Subject: I made a free website preview for {short}
+    email = f"""Subject: A website for {short}?
 
 Hi there,
 
 My name is {OWNER_NAME} with {BUSINESS_NAME}. I help small-town businesses get online.
 
-I noticed {r['name']} in {r['town']} doesn't have a website yet, so I built a free preview of what one could look like:
+I noticed {r['name']} in {r['town']} doesn't have a website yet. Would you be interested in having one?
 
-{demo_url}
-
-It works on phones, and customers can tap to call you or get directions. If you like it, I can add your real photos, hours and services and put it on your own {tld} address.
+If so, just reply and I'll send you a free preview of what your website could look like. It works on phones, and customers can tap to call you or get directions. If you like it, I can add your real photos, hours and services and put it on your own {tld} address.
 
 No cost to look and no obligation. Just reply if you'd like to talk.
 
@@ -393,16 +391,17 @@ Thanks,
 [Your business mailing address - required by {law}]
 
 If you'd rather not hear from me again, just reply "no thanks" and I won't email again."""
-    messenger = (f"Hi! I'm {OWNER_NAME.split()[0]}, a web designer. I put together a free sample website for "
-                 f"{short}. Would it be okay if I sent you the link to take a look?")
-    followup = (f"Thanks for replying! Here it is:\n{demo_url}\n\nIf you like it, I can add your own photos and "
-                f"hours and put it live on your own {tld} address. Happy to answer any questions.\n- {OWNER_NAME}, {BUSINESS_NAME}")
+    messenger = (f"Hi! I'm {OWNER_NAME.split()[0]}, a web designer. I noticed {short} doesn't have a website yet. "
+                 f"Would you be interested in having one? If so, I can show you a free preview first, no cost or obligation.")
+    followup = (f"Great, thanks for getting back to me! Here's the free preview I made for {short}:\n{demo_url}\n\n"
+                f"If you like it, I can add your own photos and hours and put it live on your own {tld} address. "
+                f"Happy to answer any questions.\n- {OWNER_NAME}, {BUSINESS_NAME}")
     script = f"""Hi, is this {r['name']}? My name is {OWNER_NAME}, I'm a web designer with {BUSINESS_NAME}.
-I'll be quick - I noticed you don't have a website, so I went ahead and built you a free preview.
-Could I text or email you the link so you can take a look? [get email/permission]
-It's {demo_url}
+I'll be quick - I noticed you don't have a website yet. Would you be interested in having one?
+[If yes] Great - I can put together a free preview for you to look at, no cost or obligation.
+What's the best way to send you the link - Facebook Messenger, text, or email? [get permission]
 If you like it, I can finish it with your photos and hours and put it on your own {tld}.
-No pressure at all - would it be okay if I followed up in a couple of days?"""
+[If no] No problem at all - thanks for your time, have a great day."""
     return email, messenger, followup, script
 
 

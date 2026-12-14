@@ -47,8 +47,8 @@ button{background:#f28c28;color:#fff;border:0;border-radius:6px;padding:6px 12px
 <tr><td>OSM id</td><td>{{ r.id }}</td></tr>
 </table></div>
 
-<div class="c"><h2>Messenger: first message (no link) <button onclick="cp(this)">Copy</button></h2><pre>{{ messenger }}</pre></div>
-<div class="c"><h2>Messenger: follow-up after they reply <button onclick="cp(this)">Copy</button></h2><pre>{{ followup }}</pre></div>
+<div class="c"><h2>Messenger: first message - are they interested? (no link) <button onclick="cp(this)">Copy</button></h2><pre>{{ messenger }}</pre></div>
+<div class="c"><h2>Messenger: send only if they say yes (ask Copilot to host the demo first) <button onclick="cp(this)">Copy</button></h2><pre>{{ followup }}</pre></div>
 <div class="c"><h2>Email draft <button onclick="cp(this)">Copy</button></h2>
 {% if ca %}<p class="warn">Canada: CASL bans unsolicited commercial email unless the address is conspicuously published by the business and the message is relevant to their business. Prefer Messenger or phone. If you email, include your mailing address and an unsubscribe option.</p>
 {% else %}<p class="warn">Draft only. Add your real mailing address before sending (CAN-SPAM). Send one at a time, never in bulk.</p>{% endif %}
