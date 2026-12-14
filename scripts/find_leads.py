@@ -15,8 +15,8 @@ import requests
 
 from common import CACHE_DIR, log, read_leads, slugify, write_leads
 
-OVERPASS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-            "https://overpass-api.de/api/interpreter",
+OVERPASS = ["https://overpass-api.de/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
             "https://overpass.private.coffee/api/interpreter"]
 UA = {"User-Agent": "FrontPorchDigital-LeadFinder/1.0 (small business research)"}
 
@@ -45,7 +45,7 @@ TYPES = [
 NO_SITE = '[!website][!"contact:website"][!url][!brand][!"brand:wikidata"]'
 
 
-CHAINS = re.compile(r"edward jones|h ?& ?r block|jackson hewitt|liberty tax|state farm|allstate|farmers insurance|"
+CHAINS = re.compile(r"tim hortons|canadian tire|shoppers drug|mr\.? ?lube|kal tire|ok tire|fountain tire|first choice haircutters|royal lepage|desjardins|a&w|boston pizza|pizza pizza|pizza hut|subway|dairy queen|mcdonald|edward jones|h ?& ?r block|jackson hewitt|liberty tax|state farm|allstate|farmers insurance|"
                     r"great clips|supercuts|sport clips|fantastic sams|cost cutters|smartstyle|regis|"
                     r"midas|meineke|jiffy lube|valvoline|firestone|goodyear|pep boys|monro|tire discounters|"
                     r"take 5|grease monkey|aspen dental|heartland dental|banfield|vca |petsmart|"
@@ -95,12 +95,12 @@ def dist_km(a_lat, a_lon, b_lat, b_lon):
     return 12742 * math.asin(math.sqrt(h))
 
 
-def get_towns(state):
+def get_towns(state, country="US"):
     q = f"""[out:json][timeout:300];
-area["ISO3166-2"="US-{state}"][admin_level=4]->.s;
+area["ISO3166-2"="{country}-{state}"][admin_level=4]->.s;
 node[place~"^(city|town|village|hamlet)$"][population](area.s);
 out body;"""
-    data = overpass(q, f"{state}_places.json")
+    data = overpass(q, f"{state}_places.json" if country == "US" else f"{country}-{state}_places.json")
     towns = []
     for el in data.get("elements", []):
         t = el.get("tags", {})
@@ -109,7 +109,7 @@ out body;"""
     return towns
 
 
-def get_businesses(state, towns, radius_km=5, batch=25):
+def get_businesses(state, towns, radius_km=5, batch=25, country="US"):
     keys = "|".join(sorted({k for k, _, _, _ in TYPES}))
     vals = "|".join(sorted({v for _, vs, _, _ in TYPES for v in vs.split("|")}))
     sel = f'[~"^({keys})$"~"^({vals})$"][~"^(phone|contact:phone)$"~"."]{NO_SITE}'
@@ -125,7 +125,7 @@ def get_businesses(state, towns, radius_km=5, batch=25):
             parts.append(f"nwr{sel}({bbox});")
         q = f"[out:json][timeout:180];({''.join(parts)});out center tags;"
         try:
-            data = overpass(q, f"{state}_biz_{i // batch:03d}.json")
+            data = overpass(q, (f"{state}" if country == "US" else f"{country}-{state}") + f"_biz_{i // batch:03d}.json")
         except RuntimeError as e:
             log(f"[{state}] batch {i // batch} skipped: {e}")
             continue
@@ -156,14 +156,14 @@ def score(weight, tags, town_pop):
     return min(s, 9)                                # +1 reserved for verified reviews in Phase 2
 
 
-def find(state, min_pop, max_pop):
+def find(state, min_pop, max_pop, country="US"):
     log(f"[{state}] fetching towns")
-    all_towns = get_towns(state)
+    all_towns = get_towns(state, country)
     towns = [t for t in all_towns if min_pop <= t["pop"] <= max_pop]
     big = [t for t in all_towns if t["pop"] > max_pop]
     big_names = {t["name"].lower() for t in big}
     log(f"[{state}] {len(towns)} towns in range ({min_pop}-{max_pop}), {len(big)} larger")
-    biz = get_businesses(state, towns)
+    biz = get_businesses(state, towns, country=country)
     log(f"[{state}] {len(biz)} businesses with phone and no website")
     out = []
     for el in biz:
@@ -180,7 +180,8 @@ def find(state, min_pop, max_pop):
             continue
         if CHAINS.search(name):
             continue
-        if tags.get("addr:state") and tags["addr:state"].upper() != state:
+        st = tags.get("addr:state") or tags.get("addr:province") or ""
+        if len(st) == 2 and st.upper() != state:
             continue
         near = min(towns, key=lambda t: dist_km(lat, lon, t["lat"], t["lon"]), default=None)
         if not near or dist_km(lat, lon, near["lat"], near["lon"]) > 6:
@@ -217,7 +218,8 @@ def find(state, min_pop, max_pop):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--state", required=True, help="2-letter code(s), comma separated")
+    ap.add_argument("--state", required=True, help="2-letter state/province code(s), comma separated")
+    ap.add_argument("--country", default="US", help="ISO country code, e.g. US or CA")
     ap.add_argument("--min-pop", type=int, default=2000)
     ap.add_argument("--max-pop", type=int, default=25000)
     a = ap.parse_args()
@@ -227,7 +229,7 @@ def main():
     added = 0
     for state in [s.strip().upper() for s in a.state.split(",") if s.strip()]:
         try:
-            cands = find(state, a.min_pop, a.max_pop)
+            cands = find(state, a.min_pop, a.max_pop, a.country.upper())
         except RuntimeError as e:
             log(f"[{state}] skipped: {e}")
             continue

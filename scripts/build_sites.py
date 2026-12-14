@@ -1,4 +1,4 @@
-﻿"""Phase 3 + 4: build a demo site (docs/<slug>/index.html) and a private client card (clients/<slug>.html).
+"""Phase 3 + 4: build a demo site (docs/<slug>/index.html) and a private client card (clients/<slug>.html).
 
 Usage:
   python scripts/build_sites.py              # top 10 verified leads without a demo yet
@@ -327,6 +327,13 @@ def pick(lst, seed):
     return lst[int(hashlib.md5(seed.encode()).hexdigest(), 16) % len(lst)]
 
 
+CA_PROVINCES = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
+
+
+def country_of(r):
+    return "CA" if r["state"] in CA_PROVINCES else "US"
+
+
 def lead_context(r):
     cat = CATS.get(r["category"], CATS["Contractor"])
     style_name = cat["style"]
@@ -347,7 +354,7 @@ def lead_context(r):
     ld = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": r["name"],
           "telephone": phone_tel or r["phone"],
           "address": {"@type": "PostalAddress", "streetAddress": addr_line, "addressLocality": r["town"],
-                      "addressRegion": r["state"], "addressCountry": "US"},
+                      "addressRegion": r["state"], "addressCountry": country_of(r)},
           "url": f"{PAGES_BASE}/{r['slug']}/"}
     if r.get("lat"):
         ld["geo"] = {"@type": "GeoCoordinates", "latitude": float(r["lat"]), "longitude": float(r["lon"])}
@@ -362,6 +369,9 @@ def lead_context(r):
 
 def outreach(r, demo_url, phone_fmt):
     short = short_name(r["name"])
+    ca = country_of(r) == "CA"
+    tld = ".ca" if ca else ".com"
+    law = "CASL" if ca else "CAN-SPAM"
     email = f"""Subject: I made a free website preview for {short}
 
 Hi there,
@@ -372,25 +382,25 @@ I noticed {r['name']} in {r['town']} doesn't have a website yet, so I built a fr
 
 {demo_url}
 
-It works on phones, and customers can tap to call you or get directions. If you like it, I can add your real photos, hours and services and put it on your own .com address.
+It works on phones, and customers can tap to call you or get directions. If you like it, I can add your real photos, hours and services and put it on your own {tld} address.
 
 No cost to look and no obligation. Just reply if you'd like to talk.
 
 Thanks,
 {OWNER_NAME}
 {BUSINESS_NAME}
-[Your business mailing address - required by CAN-SPAM]
+[Your business mailing address - required by {law}]
 
 If you'd rather not hear from me again, just reply "no thanks" and I won't email again."""
     messenger = (f"Hi! I'm {OWNER_NAME.split()[0]}, a web designer. I put together a free sample website for "
                  f"{short}. Would it be okay if I sent you the link to take a look?")
     followup = (f"Thanks for replying! Here it is:\n{demo_url}\n\nIf you like it, I can add your own photos and "
-                f"hours and put it live on your own .com address. Happy to answer any questions.\n- {OWNER_NAME}, {BUSINESS_NAME}")
+                f"hours and put it live on your own {tld} address. Happy to answer any questions.\n- {OWNER_NAME}, {BUSINESS_NAME}")
     script = f"""Hi, is this {r['name']}? My name is {OWNER_NAME}, I'm a web designer with {BUSINESS_NAME}.
 I'll be quick - I noticed you don't have a website, so I went ahead and built you a free preview.
 Could I text or email you the link so you can take a look? [get email/permission]
 It's {demo_url}
-If you like it, I can finish it with your photos and hours and put it on your own .com.
+If you like it, I can finish it with your photos and hours and put it on your own {tld}.
 No pressure at all - would it be okay if I followed up in a couple of days?"""
     return email, messenger, followup, script
 
@@ -410,7 +420,7 @@ def build(rows, env, force=False):
         with open(os.path.join(CLIENTS_DIR, f"{r['slug']}.html"), "w", encoding="utf-8") as f:
             f.write(card_t.render(r=r, b=ctx["b"], demo_url=demo_url, style=ctx["s"]["name"],
                                   local_file="file:///" + os.path.join(out_dir, "index.html").replace("\\", "/").replace(" ", "%20"),
-                                  email=email, messenger=messenger, followup=followup, script=script,
+                                  email=email, messenger=messenger, followup=followup, script=script, ca=country_of(r) == "CA",
                                   agency=BUSINESS_NAME))
         if r["status"] in ("verified", "candidate"):
             r["status"] = "demo_built"
@@ -432,6 +442,7 @@ def main():
     ap.add_argument("--slug", action="append")
     ap.add_argument("--force", action="store_true", help="rebuild even if a demo already exists")
     ap.add_argument("--rebuild-all", action="store_true", help="rebuild every lead that already has a demo")
+    ap.add_argument("--states", help="comma list; client index lists only these states/provinces")
     ap.add_argument("--fb-only", action="store_true", help="client index lists only leads with a checked Facebook page ([fb-ok] in notes)")
     a = ap.parse_args()
 
@@ -448,6 +459,9 @@ def main():
     build(todo, env, a.force)
     write_leads(rows)
     listed = [r for r in rows if r["demo_url"] and (not a.fb_only or "[fb-ok]" in r["notes"])]
+    if a.states:
+        want = {s.strip().upper() for s in a.states.split(",")}
+        listed = [r for r in listed if r["state"] in want]
     build_client_index(env, listed)
     log(f"built {len(todo)} demo sites")
 
