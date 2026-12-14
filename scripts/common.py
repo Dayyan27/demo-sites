@@ -14,7 +14,9 @@ LEADS_CSV = os.path.join(LEADS_DIR, "leads.csv")
 LOG_FILE = os.path.join(LEADS_DIR, "run.log")
 
 BUSINESS_NAME = "Front Porch Digital"
-OWNER_NAME = "Daniel Duke"
+OWNER_NAME = "Dayyan Saleem"
+# Physical mailing address required in every cold email (CAN-SPAM / CASL). A PO box or virtual mailbox is fine.
+MAILING_ADDRESS = "House 83A, Street No 3, Green Avenue Housing Society, DHA Phase 8, Lahore 54000, Pakistan"
 GITHUB_USER = "Dayyan27"
 REPO = "demo-sites"
 PAGES_BASE = f"https://{GITHUB_USER.lower()}.github.io/{REPO}"

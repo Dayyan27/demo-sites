@@ -3,8 +3,8 @@
 Output: drafts/<slug>/ (opens straight from disk, no server needed) and drafts/_template/ (AquaFlow demo).
 Then regenerates clients/index.html for plumbers.
 
-    python scripts/plumber_drafts.py            # all plumbers with a checked Facebook page
-    python scripts/plumber_drafts.py --all      # every plumber lead
+    python scripts/plumber_drafts.py            # all non-rejected plumbers with a public email
+    python scripts/plumber_drafts.py --all      # every non-rejected plumber lead
 """
 import argparse
 import json
@@ -14,8 +14,8 @@ import shutil
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from build_sites import build_client_index
-from common import BUSINESS_NAME, DRAFTS_DIR, ROOT, TEMPLATES_DIR, log, read_leads, write_leads
+from build_sites import build_client_index, lead_context, outreach
+from common import BUSINESS_NAME, CLIENTS_DIR, DRAFTS_DIR, ROOT, TEMPLATES_DIR, log, read_leads, write_leads
 
 DIST = os.path.join(ROOT, "plumber-site", "dist")
 CA = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
@@ -102,14 +102,14 @@ def write_site(out_dir, html, cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", help="include plumbers without a checked Facebook page")
+    ap.add_argument("--all", action="store_true", help="include plumbers without a public email")
     a = ap.parse_args()
 
     html = single_file_html()
     write_site(os.path.join(DRAFTS_DIR, "_template"), html, None)
     rows = read_leads()
     plumbers = [r for r in rows if r["category"].lower() == "plumber" and r["slug"]
-                and (a.all or "[fb-ok]" in r["notes"])]
+                and r["status"] != "rejected" and (a.all or r["email"].strip())]
     for r in plumbers:
         write_site(os.path.join(DRAFTS_DIR, r["slug"]), html, config_for(r))
         if r["status"] in ("verified", "candidate"):
@@ -118,6 +118,16 @@ def main():
     write_leads(rows)
 
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape(["html", "j2"]))
+    card_t = env.get_template("client.html.j2")
+    for r in plumbers:
+        b = lead_context(r)["b"]
+        email, messenger, followup, script = outreach(r, r["demo_url"] or "[demo link - not hosted yet]", b["phone_fmt"])
+        local = os.path.join(DRAFTS_DIR, r["slug"], "index.html")
+        with open(os.path.join(CLIENTS_DIR, f"{r['slug']}.html"), "w", encoding="utf-8") as f:
+            f.write(card_t.render(r=r, b=b, demo_url=r["demo_url"], style="AquaFlow premium",
+                                  local_file="file:///" + local.replace("\\", "/").replace(" ", "%20"),
+                                  email=email, messenger=messenger, followup=followup, script=script,
+                                  ca=r["state"] in CA, agency=BUSINESS_NAME))
     build_client_index(env, plumbers)
     print(f"built {len(plumbers)} plumber previews + drafts/_template; updated clients/index.html")
 

@@ -15,7 +15,7 @@ import shutil
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from common import (BUSINESS_NAME, CLIENTS_DIR, DOCS_DIR, DRAFTS_DIR, OWNER_NAME, PAGES_BASE, TEMPLATES_DIR,
+from common import (BUSINESS_NAME, CLIENTS_DIR, DOCS_DIR, DRAFTS_DIR, MAILING_ADDRESS, OWNER_NAME, PAGES_BASE, TEMPLATES_DIR,
                     log, read_leads, write_leads)
 
 # ---------------------------------------------------------------- icons (24x24 stroke)
@@ -373,7 +373,29 @@ def outreach(r, demo_url, phone_fmt):
     ca = country_of(r) == "CA"
     tld = ".ca" if ca else ".com"
     law = "CASL" if ca else "CAN-SPAM"
-    email = f"""Subject: A website for {short}?
+    if demo_url.startswith("http"):
+        email = f"""Subject: I made a free website preview for {short}
+
+Hi there,
+
+My name is {OWNER_NAME} with {BUSINESS_NAME}. I help small-town businesses get online.
+
+I noticed {r['name']} in {r['town']} doesn't have a website yet, so I put together a free preview of what yours could look like:
+
+{demo_url}
+
+It works on phones, and customers can tap to call you straight from the page. Right now it uses sample photos and text. If you like it, I can add your real photos, hours and services and put it live on your own {tld} address.
+
+No cost to look and no obligation. Just reply if you'd like to talk or want any changes.
+
+Thanks,
+{OWNER_NAME}
+{BUSINESS_NAME}
+{MAILING_ADDRESS or f"[Your business mailing address - required by {law}]"}
+
+If you'd rather not hear from me again, just reply "no thanks" and I'll take the preview down and won't email again."""
+    else:
+        email = f"""Subject: A website for {short}?
 
 Hi there,
 
@@ -388,7 +410,7 @@ No cost to look and no obligation. Just reply if you'd like to talk.
 Thanks,
 {OWNER_NAME}
 {BUSINESS_NAME}
-[Your business mailing address - required by {law}]
+{MAILING_ADDRESS or f"[Your business mailing address - required by {law}]"}
 
 If you'd rather not hear from me again, just reply "no thanks" and I won't email again."""
     messenger = (f"Hi! I'm {OWNER_NAME.split()[0]}, a web designer. I noticed {short} doesn't have a website yet. "
