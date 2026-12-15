@@ -23,17 +23,26 @@ from build_sites import outreach
 from common import TRADES, BUSINESS_NAME, LOG_FILE, MAILING_ADDRESS, OWNER_NAME, log, read_leads, write_leads
 from email_setup import SERVICE, accounts
 
-DAILY_CAP = 20  # per Gmail account
+DAILY_CAP = 20  # per Gmail account per batch
+# One batch a day: count sends in the last 18 hours, so a nightly batch never collides with the previous one
+# even if it runs a little earlier or later than the night before.
+CAP_WINDOW = datetime.timedelta(hours=18)
 READY = ("verified", "demo_built")
 
 
 def sent_today(sender, main):
-    """Emails this account sent today (older log lines without 'via' belong to the main account)."""
-    today = datetime.date.today().isoformat()
+    """Emails this account sent in the current window (older log lines without 'via' belong to the main account)."""
+    since = datetime.datetime.now() - CAP_WINDOW
     n = 0
     try:
         for line in open(LOG_FILE, encoding="utf-8"):
-            if line.startswith(today) and "email sent:" in line:
+            if "email sent:" not in line:
+                continue
+            try:
+                ts = datetime.datetime.fromisoformat(line[:19])
+            except ValueError:
+                continue
+            if ts >= since:
                 via = line.rsplit(" via ", 1)[1].strip() if " via " in line else main
                 n += via == sender
     except FileNotFoundError:
