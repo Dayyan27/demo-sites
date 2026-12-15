@@ -106,9 +106,15 @@ def main():
     try:
         for i, (r, s) in enumerate(plan):
             try:
-                if s not in conns:
-                    conns[s] = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60)
-                    conns[s].login(s, keyring.get_password(SERVICE, s))
+                # Fresh connection per email: Gmail expires idle connections during the long gaps between sends.
+                old = conns.pop(s, None)
+                if old:
+                    try:
+                        old.quit()
+                    except Exception:
+                        pass
+                conns[s] = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60)
+                conns[s].login(s, keyring.get_password(SERVICE, s))
                 conns[s].send_message(build_message(r, s, main_acct))
             except (smtplib.SMTPException, OSError) as e:
                 conns.pop(s, None)
