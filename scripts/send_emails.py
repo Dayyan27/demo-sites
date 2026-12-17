@@ -22,6 +22,7 @@ import keyring
 from build_sites import outreach
 from common import TRADES, BUSINESS_NAME, LOG_FILE, MAILING_ADDRESS, OWNER_NAME, log, read_leads, write_leads
 from email_setup import SERVICE, accounts
+from storefront import email_text as storefront_email, is_storefront
 
 DAILY_CAP = 20  # per Gmail account per batch
 # One batch a day: count sends in the last 18 hours, so a nightly batch never collides with the previous one
@@ -51,8 +52,11 @@ def sent_today(sender, main):
 
 
 def build_message(r, sender, reply_to=None):
-    text, *_ = outreach(r, r.get("demo_url", ""), "")
-    subject, body = text.split("\n", 1)
+    if is_storefront(r):
+        subject, body = storefront_email(r)
+    else:
+        text, *_ = outreach(r, r.get("demo_url", ""), "")
+        subject, body = text.split("\n", 1)
     msg = EmailMessage()
     msg["Subject"] = subject.removeprefix("Subject:").strip()
     msg["From"] = formataddr((f"{OWNER_NAME} | {BUSINESS_NAME}", sender))
@@ -79,8 +83,8 @@ def main():
 
     rows = read_leads()
     only = {s.strip() for s in a.only.split(",") if s.strip()}
-    queue = [r for r in rows if r["category"].lower() in TRADES and r["email"].strip()
-             and r["status"] in READY and (not only or r["slug"] in only)]
+    queue = [r for r in rows if (r["category"].lower() in TRADES or (is_storefront(r) and r.get("demo_url")))
+             and r["email"].strip() and r["status"] in READY and (not only or r["slug"] in only)]
     queue = queue[:min(a.limit, sum(room.values()))]
 
     # Assign senders round-robin among accounts that still have room today.
