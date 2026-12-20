@@ -58,11 +58,11 @@ def card(i, r, link):
 
 
 def build(rows):
-    groups = [("Emailed, no reply yet", "emailed"), ("Email bounced", "bounced"),
-              ("Not emailed yet", "published")]
+    groups = [("Emailed, no reply yet", ("emailed",)), ("Email bounced", ("bounced",)),
+              ("Not emailed yet", ("published", "verified", "demo_built"))]
     out, i, total = [], 0, 0
     for title, status in groups:
-        sel = [r for r in rows if r["status"] == status and r["facebook"] and r["demo_url"]]
+        sel = [r for r in rows if r["status"] in status and r["facebook"] and r["demo_url"]]
         sel.sort(key=lambda r: r["name"].lower())
         if not sel:
             continue
