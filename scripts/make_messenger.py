@@ -1,4 +1,4 @@
-﻿"""Build a phone-friendly Messenger outreach page: one card per lead with a Facebook page and a live preview.
+"""Build a phone-friendly Messenger outreach page: one card per lead with a Facebook page and a live preview.
 
 Each card has an m.me link (opens the chat in the Messenger app on a phone), the message ready to copy,
 and a "Sent" tick that the phone remembers.
@@ -38,7 +38,7 @@ def message(r):
                  f"doesn't have one, so I made you a free preview:")
     else:
         pitch = f"I noticed {name} doesn't have a website yet, so I made you a free preview:"
-    emailed = r["status"] == "emailed"
+    emailed = r["status"] in ("emailed", "asked")
     return (f"Hi! I'm {OWNER_NAME} from {BUSINESS_NAME}. {pitch}\n\n{url}\n\n"
             "It works on phones, with tap-to-call and your services. If you like it, I can put it live on your own "
             ".com with your photos and details. No cost to look." +
@@ -58,7 +58,7 @@ def card(i, r, link):
 
 
 def build(rows):
-    groups = [("Emailed, no reply yet", ("emailed",)), ("Email bounced", ("bounced",)),
+    groups = [("Emailed, no reply yet", ("emailed", "asked")), ("Email bounced", ("bounced",)),
               ("Not emailed yet", ("published", "verified", "demo_built"))]
     out, i, total = [], 0, 0
     for title, status in groups:

@@ -1,4 +1,4 @@
-"""Send short follow-ups to leads who got the first email but never replied.
+"""Send short, link-free follow-ups to leads who got the two-step "want the link?" email but never replied.
 
     python scripts/send_followups.py                    # dry run: list who would get a follow-up, send nothing
     python scripts/send_followups.py --send --limit 45  # really send
@@ -6,8 +6,10 @@
 Follow-up 1 goes 3+ days after the first email, follow-up 2 (the last one) 4+ days after follow-up 1.
 Each follow-up is sent from the same Gmail account as the first email, as a reply in the same thread
 (Re: subject + In-Reply-To, looked up in that account's Sent Mail). Anyone who has emailed us back from
-their address (any account, last 60 days) is skipped, as is any lead no longer in status "emailed"
-(bounced, opted_out, ...). Run check_inbox.py --mark first so fresh bounces are excluded.
+their address (any account, last 60 days) is skipped, as is any lead no longer in status "asked"
+(bounced, opted_out, link_sent, ...). Run check_inbox.py --mark first so fresh bounces are excluded.
+Leads still in the old status "emailed" (first email had a github.io link, which lands in spam) get no more
+follow-ups; send_emails.py --recontact re-sends them the link-free email instead.
 """
 import argparse
 import datetime
@@ -24,31 +26,19 @@ from email.utils import formataddr, make_msgid, parseaddr
 
 import keyring
 
-from common import BUSINESS_NAME, LOG_FILE, MAILING_ADDRESS, OWNER_NAME, log, read_leads, write_leads
+from common import BUSINESS_NAME, LOG_FILE, OWNER_NAME, log, read_leads, write_leads
 from email_setup import SERVICE, accounts
+from two_step import followup_text
 
 FOLLOWUP_CAP = 15  # per Gmail account per 18 hours, on top of send_emails.py's 20 first emails
 CAP_WINDOW = datetime.timedelta(hours=18)
 FU1_AFTER, FU2_AFTER = 3, 4  # days
-EMAILED = re.compile(r"\[emailed (\d{4}-\d{2}-\d{2})(?: via ([^\]\s]+))?\]")
+EMAILED = re.compile(r"\[asked (\d{4}-\d{2}-\d{2})(?: via ([^\]\s]+))?\]")
 FOLLOWED = re.compile(r"\[followup(\d) (\d{4}-\d{2}-\d{2})\]")
-
-FOOTER = (f"\n{OWNER_NAME}\n{BUSINESS_NAME}\n{MAILING_ADDRESS}\n\n"
-          "If you'd rather not hear from me again, just reply \"no thanks\" and I'll take the preview down "
-          "and won't email again.\n")
 
 
 def body(step, r):
-    name, url = r["name"].strip(), r["demo_url"].strip()
-    if step == 1:
-        return ("Hi there,\n\n"
-                f"Just checking you saw the free website preview I made for {name}:\n\n{url}\n\n"
-                "If you'd like it live, I can put it on your own .com address with your real photos and details. "
-                "Would that be useful? A quick yes or no is fine.\n\nThanks," + FOOTER)
-    return ("Hi there,\n\n"
-            f"This is my last note about the website preview for {name}:\n\n{url}\n\n"
-            "If you ever want a simple website for the business, just reply here and I'll get it set up for you.\n\n"
-            "All the best," + FOOTER)
+    return followup_text(step, r)
 
 
 def text_of(h):
@@ -102,20 +92,22 @@ def original(m, to_addr):
     nums = data[0].split()
     if not nums:
         return None, None
-    _, msgs = m.fetch(nums[0], "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID SUBJECT)])")
+    _, msgs = m.fetch(nums[-1], "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID SUBJECT)])")
     h = email.message_from_bytes(msgs[0][1])
     return h.get("Message-ID"), text_of(h.get("Subject")).strip()
 
 
 def due(r, today):
     """(step, sender) if this lead is due a follow-up today, else None."""
-    if r["status"] != "emailed" or not r["email"].strip() or not r.get("demo_url", "").strip():
+    if r["status"] != "asked" or not r["email"].strip() or not r.get("demo_url", "").strip():
         return None
     e = EMAILED.search(r["notes"])
     if not e:
         return None
     sender = e.group(2)
-    done = {int(s): datetime.date.fromisoformat(d) for s, d in FOLLOWED.findall(r["notes"])}
+    # Notes are newest-first, so only follow-ups written before the [asked ...] marker belong to this ask
+    # (re-contacted leads also carry older follow-up markers from the link email).
+    done = {int(s): datetime.date.fromisoformat(d) for s, d in FOLLOWED.findall(r["notes"][:e.start()])}
     if 2 in done:
         return None
     if 1 in done:
