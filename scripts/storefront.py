@@ -236,6 +236,8 @@ def email_text(r, m=None):
     else:
         subject = f"Congrats on opening {short} - a free website preview"
         opened = (m.get("opened") or "").strip().rstrip(".")
+        for n in {r["name"], short}:
+            opened = re.sub(rf"^(opened|is opening|are opening)\s+{re.escape(n)},?\s*", r"\1 ", opened, flags=re.I)
         seen = f"I saw that {short} {opened}" if opened else f"I saw that {short} recently opened in {r['town']}"
         opener = (f"{seen}. Congratulations! I noticed you don't have a website yet, so I put together a free "
                   f"preview of what yours could look like:")
